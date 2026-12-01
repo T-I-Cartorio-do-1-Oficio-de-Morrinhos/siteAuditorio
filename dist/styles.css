@@ -2838,3 +2838,16 @@ figcaption > span {
     border-radius: 0;
   }
 }
+
+/* Imagens não podem ser selecionadas nem arrastadas como se fossem texto */
+img, picture, svg, video, canvas, iframe {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+}
+img::selection, picture::selection, svg::selection, svg *::selection, video::selection, canvas::selection {
+  background: transparent;
+}
