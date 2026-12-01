@@ -2851,3 +2851,17 @@ img, picture, svg, video, canvas, iframe {
 img::selection, picture::selection, svg::selection, svg *::selection, video::selection, canvas::selection {
   background: transparent;
 }
+
+/* Memórias: fotos verticais da confraternização do Cartório */
+.gallery .gallery-item.portrait .photo-button,
+.gallery.is-filtered .gallery-item.portrait .photo-button {
+  aspect-ratio: 4 / 5;
+}
+@media (max-width: 650px) {
+  .gallery-tools {
+    flex-wrap: wrap;
+  }
+  .filters {
+    flex-wrap: wrap;
+  }
+}
