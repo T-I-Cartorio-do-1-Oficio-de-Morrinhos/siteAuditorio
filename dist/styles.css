@@ -2887,11 +2887,6 @@ img::selection, picture::selection, svg::selection, svg *::selection, video::sel
 
 /* Vídeo da homenagem, ao fim das Memórias */
 .tribute-video {
-  display: grid;
-  grid-template-columns: minmax(0, 560px) auto;
-  justify-content: center;
-  align-items: center;
-  gap: clamp(32px, 7vw, 140px);
   margin-top: clamp(56px, 7vw, 96px);
   padding-top: clamp(44px, 5vw, 70px);
   border-top: 1px solid var(--line);
@@ -2905,14 +2900,14 @@ img::selection, picture::selection, svg::selection, svg *::selection, video::sel
 }
 .tribute-video h3 {
   margin: 0;
-  font: 500 clamp(40px, 4.4vw, 68px)/1.05 var(--serif);
+  font: 500 clamp(40px, 4.4vw, 64px)/1.05 var(--serif);
   color: var(--ink);
 }
 .tribute-video h3 em {
   color: #926e37;
 }
 .tribute-video-text > p:last-child {
-  max-width: 460px;
+  max-width: 420px;
   margin: 22px 0 0;
   font-size: 15px;
   line-height: 1.7;
@@ -2927,17 +2922,123 @@ img::selection, picture::selection, svg::selection, svg *::selection, video::sel
 }
 .tribute-video-frame video {
   display: block;
-  width: auto;
-  height: min(74vh, 680px);
+  width: 100%;
+  height: auto;
   aspect-ratio: 9 / 16;
-  object-fit: cover;
+  object-fit: contain;
   background: #000;
   border-radius: 190px 190px 8px 8px;
 }
-@media (max-width: 900px) {
+/* Em tela cheia o vídeo ocupa a tela sem cortar nem esticar */
+.tribute-video-frame video:fullscreen {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: 0;
+}
+.tribute-video-frame video:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: 0;
+}
+/* Computador: faixa escura com o próprio vídeo desfocado ao fundo */
+@media (min-width: 901px) {
   .tribute-video {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .tribute-video-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(36px, 4vw, 72px);
+    max-width: 1240px;
+    margin-inline: auto;
+    padding: clamp(40px, 4vw, 64px) clamp(36px, 4vw, 72px);
+    border-radius: 18px;
+    background: var(--navy);
+    color: var(--paper);
+  }
+  .tribute-video-card:before {
+    content: "";
+    position: absolute;
+    inset: -40px;
+    z-index: -2;
+    background: url("./assets/homenagem-wolfgang-capa.webp?v=20261202")
+      center / cover no-repeat;
+    filter: blur(38px) saturate(0.9);
+    opacity: 0.55;
+  }
+  .tribute-video-card:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgba(16, 29, 42, 0.92), rgba(16, 29, 42, 0.55) 50%, rgba(16, 29, 42, 0.92));
+  }
+  .tribute-video h3 {
+    color: var(--paper);
+  }
+  .tribute-video h3 em,
+  .tribute-video-eyebrow {
+    color: var(--gold-light);
+  }
+  .tribute-video-text > p:last-child {
+    color: rgba(241, 238, 231, 0.78);
+  }
+  .tribute-video-frame {
+    width: clamp(280px, 24vw, 340px);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .tribute-video-side {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+    padding-left: clamp(24px, 3vw, 48px);
+    border-left: 1px solid rgba(199, 166, 108, 0.35);
+  }
+  .tribute-video-side ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 18px;
+  }
+  .tribute-video-side li {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    font: italic 400 clamp(26px, 2.2vw, 34px)/1.2 var(--serif);
+    color: var(--paper);
+  }
+  .tribute-video-side li span {
+    font: 500 11px/1 var(--sans);
+    letter-spacing: 0.14em;
+    font-style: normal;
+    color: var(--gold-light);
+  }
+  .tribute-video-side small {
+    font: 500 11px/1.5 var(--sans);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+  }
+}
+@media (max-width: 900px) {
+  .tribute-video-card {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
+    gap: clamp(32px, 7vw, 56px);
     text-align: center;
   }
   .tribute-video-text > p:last-child {
@@ -2946,8 +3047,7 @@ img::selection, picture::selection, svg::selection, svg *::selection, video::sel
   .tribute-video-frame {
     width: min(100%, 380px);
   }
-  .tribute-video-frame video {
-    width: 100%;
-    height: auto;
+  .tribute-video-side {
+    display: none;
   }
 }
