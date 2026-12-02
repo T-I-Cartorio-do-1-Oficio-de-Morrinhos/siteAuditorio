@@ -2865,3 +2865,22 @@ img::selection, picture::selection, svg::selection, svg *::selection, video::sel
     flex-wrap: wrap;
   }
 }
+/* Memórias: data da confraternização embaixo do título da foto */
+.gallery-item figcaption:has(.caption-date) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+.gallery-item figcaption:has(.caption-date) > span {
+  grid-column: 2;
+  grid-row: 1;
+}
+.caption-date {
+  grid-column: 1;
+  grid-row: 2;
+  font: 500 10px/1.4 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9b7b46;
+}
