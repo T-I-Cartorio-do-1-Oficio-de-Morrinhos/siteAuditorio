@@ -2884,3 +2884,70 @@ img::selection, picture::selection, svg::selection, svg *::selection, video::sel
   text-transform: uppercase;
   color: #9b7b46;
 }
+
+/* Vídeo da homenagem, ao fim das Memórias */
+.tribute-video {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) auto;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(32px, 7vw, 140px);
+  margin-top: clamp(56px, 7vw, 96px);
+  padding-top: clamp(44px, 5vw, 70px);
+  border-top: 1px solid var(--line);
+}
+.tribute-video-eyebrow {
+  margin: 0 0 18px;
+  font: 500 11px/1.4 var(--sans);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #926e37;
+}
+.tribute-video h3 {
+  margin: 0;
+  font: 500 clamp(40px, 4.4vw, 68px)/1.05 var(--serif);
+  color: var(--ink);
+}
+.tribute-video h3 em {
+  color: #926e37;
+}
+.tribute-video-text > p:last-child {
+  max-width: 460px;
+  margin: 22px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.tribute-video-frame {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--gold);
+  border-radius: 200px 200px 14px 14px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.tribute-video-frame video {
+  display: block;
+  width: auto;
+  height: min(74vh, 680px);
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  background: #000;
+  border-radius: 190px 190px 8px 8px;
+}
+@media (max-width: 900px) {
+  .tribute-video {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .tribute-video-text > p:last-child {
+    margin-inline: auto;
+  }
+  .tribute-video-frame {
+    width: min(100%, 380px);
+  }
+  .tribute-video-frame video {
+    width: 100%;
+    height: auto;
+  }
+}
