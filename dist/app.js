@@ -68,7 +68,12 @@ const photos = galleryItems.map((item) => ({
     item.querySelector("img").dataset.full ||
     item.querySelector("img").getAttribute("src"),
   alt: item.querySelector("img").alt,
-  caption: item.querySelector("figcaption").firstChild.textContent.trim(),
+  caption: [
+    item.querySelector("figcaption").firstChild.textContent.trim(),
+    item.querySelector(".caption-date")?.textContent.trim(),
+  ]
+    .filter(Boolean)
+    .join(" · "),
   trigger: item.querySelector(".photo-button"),
 }));
 let visiblePhotos = photos.map((_, index) => index);
