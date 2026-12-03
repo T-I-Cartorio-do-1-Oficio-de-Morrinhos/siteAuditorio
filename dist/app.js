@@ -106,6 +106,7 @@ let photoPosition = 0;
 let lastPhotoTrigger;
 function renderPhoto() {
   const photo = photos[visiblePhotos[photoPosition]];
+  zoom.reset();
   largeImage.decoding = "async";
   largeImage.src = photo.src;
   largeImage.alt = photo.alt;
@@ -142,6 +143,7 @@ dialog
   .querySelector(".lightbox-next")
   .addEventListener("click", () => movePhoto(1));
 dialog.addEventListener("close", () => {
+  zoom.reset();
   document.body.classList.remove("dialog-open");
   if (lastPhotoTrigger && !lastPhotoTrigger.closest("[hidden]"))
     lastPhotoTrigger.focus({ preventScroll: true });
@@ -161,6 +163,7 @@ dialog.addEventListener("click", (event) => {
 });
 let touchOrigin;
 const stage = dialog.querySelector(".lightbox-stage");
+const zoom = photoZoom(stage, largeImage);
 stage.addEventListener(
   "touchstart",
   (event) => {
@@ -176,6 +179,10 @@ stage.addEventListener(
   "touchend",
   (event) => {
     if (!touchOrigin || !event.changedTouches.length) return;
+    if (zoom.active()) {
+      touchOrigin = undefined;
+      return;
+    }
     const dx = event.changedTouches[0].clientX - touchOrigin.x;
     const dy = event.changedTouches[0].clientY - touchOrigin.y;
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4)
@@ -274,4 +281,127 @@ if (routeDialog && routeOpen && typeof routeDialog.showModal === "function") {
     routeVideo.pause();
     routeOpen.focus();
   });
+}
+
+// Zoom nas fotos ampliadas (03/12/2026): roda do mouse ou clique no computador,
+// pinça com dois dedos ou toque duplo no celular; com a foto ampliada, arrastar move a foto.
+function photoZoom(stage, img) {
+  const MAX = 5;
+  const pts = new Map();
+  let s = 1, x = 0, y = 0;
+  let gesture = null;
+  let multi = false;
+  let dragged = false;
+  let downOnImg = false;
+  let lastTap = null;
+  const apply = (animate) => {
+    img.style.transition = animate ? "transform .25s ease" : "none";
+    img.style.transform = s > 1 ? `translate(${x}px, ${y}px) scale(${s})` : "";
+    stage.classList.toggle("is-zoomed", s > 1);
+  };
+  const clamp = () => {
+    s = Math.min(MAX, Math.max(1, s));
+    if (s < 1.02) { s = 1; x = 0; y = 0; return; }
+    const mx = (img.offsetWidth * (s - 1)) / 2;
+    const my = (img.offsetHeight * (s - 1)) / 2;
+    x = Math.min(mx, Math.max(-mx, x));
+    y = Math.min(my, Math.max(-my, y));
+  };
+  // Centro da foto na tela sem o deslocamento do zoom.
+  const center = () => {
+    const r = img.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - x, y: r.top + r.height / 2 - y };
+  };
+  const zoomAt = (next, px, py, animate) => {
+    const c = center();
+    const k = Math.min(MAX, Math.max(1, next)) / s;
+    x = px - c.x - k * (px - c.x - x);
+    y = py - c.y - k * (py - c.y - y);
+    s *= k;
+    clamp();
+    apply(animate);
+  };
+  const reset = () => { s = 1; x = 0; y = 0; pts.clear(); gesture = null; apply(false); };
+  const startGesture = () => {
+    const list = [...pts.values()];
+    if (list.length >= 2) {
+      const [a, b] = list;
+      gesture = {
+        pinch: true, s0: s, x0: x, y0: y, c: center(),
+        d0: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2,
+      };
+    } else if (list.length === 1) {
+      gesture = { pinch: false, x0: x, y0: y, px: list[0].x, py: list[0].y };
+    } else gesture = null;
+  };
+
+  stage.addEventListener("wheel", (e) => {
+    if (e.ctrlKey && !e.deltaY) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1;
+    zoomAt(s * Math.exp(-e.deltaY * unit * 0.0022), e.clientX, e.clientY, false);
+  }, { passive: false });
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (!pts.size) { multi = false; dragged = false; downOnImg = e.target === img; }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x1: e.clientX, y1: e.clientY, onImg: e.target === img });
+    if (pts.size > 1) multi = true;
+    if (s > 1 || pts.size > 1) e.preventDefault();
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    startGesture();
+  });
+  stage.addEventListener("pointermove", (e) => {
+    const p = pts.get(e.pointerId);
+    if (!p || !gesture) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (Math.hypot(p.x - p.x1, p.y - p.y1) > 6) dragged = true;
+    if (gesture.pinch) {
+      const [a, b] = [...pts.values()];
+      const k = Math.min(MAX, Math.max(1, gesture.s0 * Math.hypot(a.x - b.x, a.y - b.y) / gesture.d0)) / gesture.s0;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, c = gesture.c;
+      s = gesture.s0 * k;
+      x = mx - c.x - k * (gesture.mx - c.x - gesture.x0);
+      y = my - c.y - k * (gesture.my - c.y - gesture.y0);
+      clamp();
+      apply(false);
+    } else if (s > 1) {
+      x = gesture.x0 + p.x - gesture.px;
+      y = gesture.y0 + p.y - gesture.py;
+      clamp();
+      apply(false);
+    }
+  });
+  const end = (e) => {
+    const p = pts.get(e.pointerId);
+    if (!p) return;
+    pts.delete(e.pointerId);
+    startGesture();
+    if (e.type !== "pointerup" || multi || dragged || pts.size) return;
+    if (!p.onImg) return;
+    if (e.pointerType === "mouse") {
+      // Clique na foto: aproxima onde clicou; clicando de novo, volta ao tamanho normal.
+      if (s > 1) { s = 1; x = 0; y = 0; apply(true); } else zoomAt(2.5, e.clientX, e.clientY, true);
+      return;
+    }
+    // Toque duplo no celular.
+    if (lastTap && e.timeStamp - lastTap.t < 450 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+      lastTap = null;
+      if (s > 1) { s = 1; x = 0; y = 0; apply(true); } else zoomAt(2.5, e.clientX, e.clientY, true);
+    } else lastTap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+  };
+  stage.addEventListener("pointerup", end);
+  stage.addEventListener("pointercancel", end);
+  // Clicar na foto, arrastar ou usar dois dedos não fecha o visualizador.
+  stage.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    if (dragged || multi || downOnImg) e.stopPropagation();
+    dragged = multi = downOnImg = false;
+  }, true);
+  img.addEventListener("dragstart", (e) => e.preventDefault());
+  addEventListener("resize", () => { if (s > 1) { clamp(); apply(false); } });
+
+  return { reset, active: () => s > 1 || multi };
 }
